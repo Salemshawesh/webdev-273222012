@@ -11,12 +11,12 @@ the text is readable, and nothing jumps around while it loads.
 
 ## Layout and typography
 
-- [ ] **One spacing scale and one type scale.** Sizes come from a small set of design tokens, not from numbers typed where they were needed.
-  - how I checked:
+- [x] **One spacing scale and one type scale.** Sizes come from a small set of design tokens, not from numbers typed where they were needed.
+  - how I checked: Read `:root` in `public/styles.css`; spacing and text sizes use the listed CSS variables.
 - [x] **Responsive at 380, 768 and 1280 pixels wide.** No horizontal scrollbar, no text running under another element.
   - how I checked: Chromium checked 380, 768 and 1280 pixels with no horizontal scrolling.
 - [ ] **Nothing jumps while the page loads.** Images and cards reserve their space before their content arrives.
-  - how I checked:
+  - how I checked: Not verified. The event cards are added after the API response, and the current 6rem minimum height may not reserve enough room. Fix or measure the shift before ticking this item.
 
 ## The four states, on every screen
 
@@ -34,17 +34,17 @@ A screen that only handles "it worked" is a screen that lies to the user on the 
 ## Keyboard and accessibility
 
 - [ ] **The main flow works with the keyboard alone.** Sign in, do the core action, sign out, without touching the mouse.
-  - how I checked:
+  - how I checked: `scripts/browser-check.js` contains this flow, but it has not been rerun here; the earlier reported run stopped during account creation. Verify it after npm and the browser are available before ticking this item.
 - [x] **The focused element is visible.** A `:focus-visible` outline that is not switched off.
   - how I checked: Tabbed to Sign out and checked its outline in Chromium.
-- [ ] **Text contrast is at least 4.5:1.** Name the tool you measured with.
-  - how I checked:
-- [ ] **Every input has a label** a screen reader reads, not just placeholder text.
-  - how I checked:
-- [ ] **The page has a correct `<title>` and `lang`.**
-  - how I checked:
-- [ ] **Touch targets are at least 44 pixels.**
-  - how I checked:
+- [x] **Text contrast is at least 4.5:1.** Name the tool you measured with.
+  - how I checked: A small JavaScript calculation using the WCAG relative-luminance formula gave 14.09:1 for body text, 8.53:1 for green text and white buttons, and 8.36:1 for navigation text.
+- [x] **Every input has a label** a screen reader reads, not just placeholder text.
+  - how I checked: Inspected `public/index.html`; every input and textarea has a matching visible `label for`.
+- [x] **The page has a correct `<title>` and `lang`.**
+  - how I checked: Inspected the document head; the title is “Campus Club Events” and the document language is `en`.
+- [x] **Touch targets are at least 44 pixels.**
+  - how I checked: Inspected the shared input, textarea, button, and link CSS rule; each has `min-height: 44px`.
 
 ## The model feature
 
@@ -52,13 +52,13 @@ A screen that only handles "it worked" is a screen that lies to the user on the 
   - how I checked: Delayed the model response and saw Finding suggestions.
 - [x] **It shows when it failed,** and the rest of the screen still works.
   - how I checked: Simulated an unavailable provider and saw the upcoming-event fallback.
-- [ ] **The user can tell the model's suggestion from a fact.** It is labelled as a suggestion, not presented as data the app knows.
-  - how I checked:
+- [x] **The user can tell the model's suggestion from a fact.** It is labelled as a suggestion, not presented as data the app knows.
+  - how I checked: The suggestions section is titled “Event suggestions” and the result says “Suggested events.”
 
 ## Decisions
 
-- [ ] **Dark mode, or a written decision not to have one.**
-  - what I decided and why:
+- [x] **Dark mode, or a written decision not to have one.**
+  - what I decided and why: Keep one light theme in this first version so the interface stays simple. Revisit dark mode if users need it and it can be checked for contrast too.
 
 ## Evidence
 
@@ -66,5 +66,7 @@ A screen that only handles "it worked" is a screen that lies to the user on the 
      thinking and failing. A link to them is enough; they do not have to be in the repo. -->
 
 [Browser screenshots](screenshots/)
+
+Screenshots are local browser evidence from the existing browser check. The live deployment currently has an empty event list, so its live page does not show the success cards until events are added.
 
 ![Model fallback after a failed request](screenshots/suggestions-fallback.png)

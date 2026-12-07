@@ -25,7 +25,7 @@ function createApp(data, options = {}) {
     app.use(express.json({ limit: '16kb', strict: false }));
     app.get('/health', async (req, res) => {
         await data.health();
-        res.json({ status: 'ok', db: 'ok' });
+        res.json({ status: 'ok', db: 'ok', storage: data.storage });
     });
     app.use(async (req, res, next) => {
         const cookies = Object.fromEntries((req.headers.cookie || '').split(';').map(pair => pair.trim().split('=')));
@@ -57,7 +57,8 @@ function createApp(data, options = {}) {
     app.use((error, req, res, next) => {
         const status = error.status || 500;
         if (status >= 500) console.error('Request failed:', error.name);
-        res.status(status).json({ error: status >= 500 ? 'The request failed. Please try again.' : error.message });
+        const message = status === 503 ? error.message : status >= 500 ? 'The request failed. Please try again.' : error.message;
+        res.status(status).json({ error: message });
     });
     return app;
 }

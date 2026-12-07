@@ -65,6 +65,8 @@ async function openStore(options = {}) {
         return result;
     }
     return {
+        // Expose the selected backend so the health check can verify production uses Neon.
+        storage: url ? 'postgres' : 'sqlite',
         async listUpcoming(today) { return query(`SELECT ${eventFields} FROM events e WHERE e.date >= ? ORDER BY e.date, e.id`, [today]); },
         async getEvent(id) { return (await query(`SELECT ${eventFields} FROM events e WHERE e.id = ?`, [id]))[0]; },
         async addEvent(event, organizerId = null) {

@@ -72,7 +72,7 @@ The application will have separate routes, services, and database access files.
 
 HTTP routes and MCP tools will both call the same service layer. The service layer will contain the business rules, and only the data layer will access the database.
 
-The current list request is documented below. Later authenticated flows remain unimplemented.
+The request paths and current status are documented below. The application code implements the criteria in both the HTTP API and the project MCP tools; live provider and database configuration still need to be verified separately.
 
 ### Current request trace
 
@@ -108,13 +108,17 @@ The automated tests will be added alongside the implementation in Exercises 2 an
 
 | Criterion | Test |
 |---|---|
-| AC-1 | Pending authentication approval and implementation |
-| AC-2 | Pending authentication approval and implementation |
-| AC-3 | `test/events.test.js` (service and real HTTP), `test/homepage.test.js` (renderer with a DOM double) |
-| AC-4 to AC-10 | Pending later features |
+| AC-1 | `test/services.test.js`, `test/api.test.js` |
+| AC-2 | `test/services.test.js`, `test/api.test.js` |
+| AC-3 | `test/events.test.js`, `test/homepage.test.js` |
+| AC-4 | `test/services.test.js`, `test/providers.test.js` |
+| AC-5, AC-6 | `test/services.test.js`, `test/api.test.js` |
+| AC-7, AC-8 | `test/services.test.js`, `test/api.test.js` |
+| AC-9 | `test/services.test.js`, `test/providers.test.js`, `test/api.test.js` |
+| AC-10 | `test/api.test.js` |
 
 ## Spec vs result
 
-On 2026-11-17 the original Lab 1 check passed 12/12 and the Exercise 2 structural check passed 32/32. These did not prove the slice worked: the homepage originally loaded no JavaScript and the API returned an in-memory list. AC-3 now has a database-backed list, a loaded renderer, explicit empty/error/loading states, and service, HTTP and renderer tests. The three existing sample events were preserved as explicitly seeded database rows dated December 2026. No automatic reseeding occurs at startup.
+The application code now covers all ten acceptance criteria: password accounts and sessions, event browsing, verified Google identity linking, event registration and organizer rules, private registrations, Gemini suggestions with a checked fallback, and the same registration rules through MCP. Tests with these AC numbers are listed above. The last GitHub Actions run on the deployed source commit passed on 2026-11-24; see `READINESS.md` for its limits and the latest live observations.
 
-AC-1, AC-2 and AC-4–AC-10 remain pending; the first slice and later labs are not complete. No acceptance criterion was weakened or replaced. The Exercise 2 page says the list requires sign-in, while AC-3 and the MCP table explicitly permit visitors. The implementation currently follows the exact AC-3; resolving that course/spec difference requires the student's decision. Browser refresh, real provider sign-in, production persistence, peer review and CI results must not be claimed until observed.
+No criterion was weakened. The Exercise 2 page says event listing requires sign-in, while AC-3 and the MCP table permit visitors. The app currently follows AC-3 and shows events publicly. Ask the professor which instruction takes priority before changing this behavior. The live site currently has no event rows and Google sign-in returns a generic error, so code coverage does not prove those production integrations work. Lab 5 also needs a real classmate review; do not invent one.

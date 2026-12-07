@@ -7,6 +7,7 @@ One row per agent session. In Gemini CLI, type `/stats` before you quit and copy
 |---|---|---|---|---|---|
 | 2026-10-27 | Gemini CLI (Flash-Lite) | 67449 | 193 | | ~$0.0092 |
 | 2026-10-27 | Gemini CLI (description experiment) | Not recorded | Not recorded | | |
+| 2026-12-08 | Codex desktop | Not recorded | Not recorded | | |
 
 ## Pricing information
 
@@ -28,3 +29,5 @@ I checked my project in Google AI Studio, and it was on the Free Tier. My Gemini
 At first, I used Gemini CLI with the default Auto model selection, but it stayed on "Thinking" and did not respond to my questions. I changed the model to Gemini 3.5 Flash-Lite using the `/model` command, and it started responding successfully. After that, I tested my MCP server and Gemini correctly used the `find_lecture` tool to return lecture information.
 
 The token counts for the separate description experiment were not recorded.
+
+The Codex desktop token totals for the 2026-12-08 repository audit were not available, so no cost estimate is recorded for that session.

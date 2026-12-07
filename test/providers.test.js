@@ -5,6 +5,7 @@ const { createModelClient } = require('../src/providers/model');
 const { createAuthService } = require('../src/services/auth');
 const { openStore } = require('../src/data/store');
 const { createApp } = require('../src/app');
+const { AppError } = require('../src/services/errors');
 
 test('AC-4 Google flow binds state to a browser, expires it, consumes once and passes PKCE verifier', async t => {
     const data = await openStore({ filename: ':memory:', url: '' });
@@ -53,6 +54,23 @@ test('AC-4 HTTP Google redirects set a secure state cookie and use the ordinary 
     assert.equal(callback.status, 302);
     assert.match(callback.headers.get('set-cookie'), /session=[a-f0-9]{64}/);
     assert.match(callback.headers.get('set-cookie'), /HttpOnly/);
+});
+
+test('HTTP explains when Google sign-in is not configured without exposing server errors', async t => {
+    const data = await openStore({ filename: ':memory:', url: '' });
+    t.after(() => data.close());
+    const googleClient = {
+        start() { throw new AppError(503, 'Google sign-in is not configured yet. Please use password sign-in.'); }
+    };
+    const server = createApp(data, { googleClient }).listen(0, '127.0.0.1');
+    await new Promise(resolve => server.once('listening', resolve));
+    try {
+        const response = await fetch(`http://127.0.0.1:${server.address().port}/auth/google`);
+        assert.equal(response.status, 503);
+        assert.deepEqual(await response.json(), { error: 'Google sign-in is not configured yet. Please use password sign-in.' });
+    } finally {
+        await new Promise(resolve => server.close(resolve));
+    }
 });
 
 test('AC-9 provider adapter uses a timeout and the injected fake fetch, never a live model', async () => {

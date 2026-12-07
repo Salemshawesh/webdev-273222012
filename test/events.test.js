@@ -28,7 +28,7 @@ test('AC-3 HTTP serves the database list and a homepage that loads its renderer'
         const response = await fetch(url + '/api/events');
         assert.equal(response.status, 200);
         assert.deepEqual((await response.json()).map(e => [e.name, e.date, e.place]), [['Test meeting', '2099-01-01', 'Test hall']]);
-        assert.deepEqual(await (await fetch(url + '/health')).json(), { status: 'ok', db: 'ok' });
+        assert.deepEqual(await (await fetch(url + '/health')).json(), { status: 'ok', db: 'ok', storage: 'sqlite' });
         assert.match(await (await fetch(url)).text(), /src="\/events.js" defer/);
         assert.match(await (await fetch(url + '/events.js')).text(), /fetch\('\/api\/events'/);
         assert.equal((await fetch(url + '/api/missing')).status, 404);

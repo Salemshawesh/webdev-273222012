@@ -4,7 +4,7 @@ Read this file at the start of every session. Keep it short and correct; update 
 
 ## Project
 <!-- One or two sentences: what the app does and for whom. Link SPEC.md. -->
-Campus Club Events lets students browse upcoming university club events. See `SPEC.md` for goals, non-goals and acceptance criteria; only event listing is currently implemented.
+Campus Club Events lets students browse club events, create accounts, register, and request event suggestions. Organizers can manage events. See `SPEC.md` for the acceptance criteria and `READINESS.md` for what is and is not verified online.
 
 ## Commands
 
@@ -34,12 +34,12 @@ Campus Club Events lets students browse upcoming university club events. See `SP
 
 ## Layers
 <!-- Fill in the file or folder for each layer. -->
-Requests arrive two ways and both end in the same place:
+The active app handles website requests and MCP requests through the same business rules:
 
-- `src/app.js` → `src/routes/events.js` → `src/services/events.js` → `src/data/events.js` → SQLite (`DATABASE_PATH`, default `campus.sqlite`)
-- MCP tool → **the same service** → data access → database
+- Website: `src/server.js` → `src/app.js` → `src/routes/` → `src/services/` → `src/data/store.js` → SQLite locally or PostgreSQL when `DATABASE_URL` is set.
+- Project MCP tool: `mcp-server/server.js` → `mcp-server/project.js` → **the same service functions** → `src/data/store.js`.
 
-The project MCP tools are still pending approval and implementation. The two existing lecture tools remain in place. Numbered migrations are in `src/migrations/`; do not edit one after it has run. SQLite is for local use; the course requires Neon PostgreSQL for deployment.
+`src/data/events.js` is an earlier SQLite-only adapter and is not used by the active server. Use `src/data/store.js` for current features. The three project MCP tools (`list_events`, `get_event`, `register_event`) and the two lecture tools are implemented. The first two project tools are public; event registration needs a valid session token from `MCP_TOKEN`. Numbered migrations are in `src/migrations/`; do not edit one after it has run. The course expects Neon PostgreSQL in production, so set `DATABASE_URL` on Render and confirm `/health` says `storage: "postgres"`.
 
 A route handler reads the request and turns a result into a status code. A service holds the
 rules and knows nothing about HTTP or about MCP. Only the data layer writes SQL. An MCP tool
@@ -47,17 +47,17 @@ that talks to the database directly is a second, unguarded way into your data: n
 
 ## The model feature
 <!-- Provider, env var, and the call site. -->
-- The provider is named in exactly one file:
-- The key comes from an environment variable and is never committed or logged.
-- Every call has a timeout and a deterministic fallback, so the app still works when the provider is down or rate-limited.
-- The model's output is re-checked against real data before anything is saved or shown.
-- Tests never call the provider: they pass in a fake client.
+- Provider client: `src/providers/model.js`; it calls Google Gemini (`MODEL_NAME`, default `gemini-3.5-flash-lite`).
+- The key comes from `GEMINI_API_KEY`; do not commit or log it.
+- The provider call has a timeout. `src/services/suggestions.js` returns the next events by date when the key is missing, the call fails, or the result is invalid.
+- The selected event IDs are checked against the current database list before display.
+- Tests inject fake clients and do not call the paid provider.
 
 ## The MCP server
 <!-- Where it lives and how it authenticates. -->
-- Lives in `mcp-server/`, grew out of Exercise 1.
-- Every tool calls a service function; none touches the data layer or the database directly.
-- It carries a user, and enforces exactly the same authorization rules as the HTTP API.
+- The server lives in `mcp-server/` and still includes the two Exercise 1 lecture tools.
+- `list_events`, `get_event`, and `register_event` use the same event service as the website; MCP code does not issue SQL.
+- `MCP_TOKEN` identifies a normal signed-in session. Listing and reading are public; registering requires that session and the same capacity/duplicate rules as HTTP.
 - Adding a tool means adding a row to the table in `SPEC.md` too.
 
 ## Tests and coverage
