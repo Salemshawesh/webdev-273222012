@@ -1,18 +1,17 @@
 # Readiness report: Campus Club Events
 
-This report is based on the repository and a live-browser check on 2026-12-08. Live checks below describe the currently deployed revision before the local changes in this working copy. A green automated check does not prove that the Render and Neon settings are correct.
+This report is based on the repository and live-browser checks on 2026-12-08, after commit `7e05136` was deployed. GitHub Actions run 7 passed. A green automated check does not prove every live sign-in, registration, or provider flow works.
 
 ## 1. Live URL and how to verify it
 
 Public app: https://webdev-273222012.onrender.com
 
 - The homepage loaded in the browser and showed the account, events, registration, and suggestion sections.
-- `GET /health` returned HTTP 200 with `{"status":"ok","db":"ok"}`.
+- `GET /health` returned HTTP 200 with `{"status":"ok","db":"ok","storage":"postgres"}`. This confirms the live app selected PostgreSQL (Neon).
 - `GET /api/events` returned HTTP 200 with `[]`; the live page showed “No upcoming events.”
-- `GET /auth/google` returned a generic server error. The current error handler hides the safe 503 configuration message. This working copy changes that handler; the improved message will not appear online until the change is deployed.
-- The health response did not identify whether the live database is Neon or local SQLite. This working copy adds a `storage` field; check it after deployment. Production should report `"postgres"`.
+- `GET /auth/google` returned `{"error":"Google sign-in is not configured yet. Please use password sign-in."}`. This is the safe configuration message added in commit `7e05136`.
 
-How I checked: opened the public page and the `/health`, `/api/events`, and `/auth/google` routes in the browser. The latest recorded green GitHub Actions run is [run 6 on 2026-11-24](https://github.com/Salemshawesh/webdev-273222012/actions/runs/45310188019), for commit `bc560d8`. It is not a fresh run of the changes in this working copy.
+How I checked: opened the public page and the `/health`, `/api/events`, and `/auth/google` routes in the browser. [GitHub Actions run 7](https://github.com/Salemshawesh/webdev-273222012/actions/runs/47946099337) passed on commit `7e05136`; its test, coverage, MCP, spec, and Docker jobs were green. I did not complete a live account-to-registration browser flow.
 
 ## 2. Environment variables
 
@@ -29,7 +28,7 @@ How I checked: opened the public page and the `/health`, `/api/events`, and `/au
 | `MCP_TOKEN` | Optional signed-in session token for MCP registration | MCP host environment | Yes |
 | `NODE_ENV` | Runtime mode | Render or local shell | No |
 
-How I checked: compared `.env.example`, `src/app.js`, `src/data/store.js`, and both provider adapters. No real secret values were read. The live `storage` value still needs checking after this branch is deployed.
+How I checked: compared `.env.example`, `src/app.js`, `src/data/store.js`, and both provider adapters. No real secret values were read. The live health check confirms `storage: "postgres"`.
 
 ## 3. What happens when things fail
 
@@ -38,7 +37,7 @@ How I checked: compared `.env.example`, `src/app.js`, `src/data/store.js`, and b
 - A failed browser request shows a readable retry message.
 - Missing or invalid sessions cannot register for events. The API checks duplicate registrations, event capacity, event ownership, and private registration ownership.
 - Gemini failures, timeouts, missing keys, or invalid event IDs produce a date-ordered fallback.
-- Google sign-in currently fails online with a generic error. The code uses `PUBLIC_BASE_URL`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; the exact missing or incorrect Render setting is not confirmed from the public response. After redeployment, the safe 503 message should distinguish an unconfigured provider from a different server problem.
+- Google sign-in is not configured online. The live route now reports that configuration is missing; set `PUBLIC_BASE_URL`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in Render and use the exact callback URI shown below.
 
 How I checked: read the routes and service error handling, and opened the live health, events, and Google start routes. Automated tests for the service and HTTP behavior are in `test/`.
 
@@ -67,15 +66,14 @@ How I checked: read the auth, provider, route, and data-layer source plus the co
 
 ## 7. Known gaps, ranked by risk
 
-1. **The live site has no events.** `GET /api/events` returns `[]`, so event registration cannot be demonstrated online until the Neon database has events. The seed command is explicit and never runs at server startup. This working copy makes its sample dates move forward so future runs do not seed expired dates.
-2. **Google sign-in fails on the live site.** The exact cause is not visible because the deployed error handler hides the safe configuration message. After deploying this code change, check the message and set the matching values in Render. The Google Console callback must exactly be `https://webdev-273222012.onrender.com/auth/google/callback`.
-3. **Production database type is not yet proven.** The code uses PostgreSQL if `DATABASE_URL` is set and falls back to local SQLite if it is not. The health endpoint change in this working copy makes the selected backend visible; after deployment, confirm it says `postgres`.
-4. **A real Gemini call has not been verified online.** Missing keys and provider failures have a tested fallback. Do not claim a live model response until one is observed.
-5. **One UI checklist item remains unverified:** the event cards are added after the API response, and the current reserved height may not prevent the page from shifting. It is intentionally left unticked in `docs/UI.md` until the layout is improved and checked.
-6. **Lab 5 needs a real classmate review.** There is no `REVIEW.md`, no real peer findings, and no matching test-first review-fix commits. These cannot be honestly manufactured.
-7. **The defence notes are a study draft.** Read and personalize the answer about the code you personally find hardest to explain.
+1. **The live site has no events.** `GET /api/events` returns `[]`, so registration cannot be demonstrated online until the Neon database has events. The seed command is explicit and never runs at server startup. Its sample dates now move forward.
+2. **Google sign-in is not configured on Render.** The live route says so. Set `PUBLIC_BASE_URL`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. The Google Console callback must exactly be `https://webdev-273222012.onrender.com/auth/google/callback`.
+3. **A real Gemini call has not been verified online.** Missing keys and provider failures have a tested fallback. Do not claim a live model response until one is observed.
+4. **Two UI checklist items remain unverified:** keyboard-only completion of the main flow and whether the page shifts when event cards load. They remain unticked in `docs/UI.md` until checked.
+5. **Exercise 5 is incomplete without the classmate review.** The course page says the lecturer pairs students to review each other. There is no `REVIEW.md` or test-first review-fix pair yet. The local self-check currently reports 3/6; do not invent review results. Ask the lecturer for your peer if nobody has been assigned.
+6. **The defence notes are a study draft.** Read them, make sure you understand them, and personalize the answers in your own words.
 
-How I checked: compared the source, docs, existing test names, Git history, and live routes. The latest recorded CI run is from 2026-11-24; no new tests were run in this environment because npm is not installed here.
+How I checked: compared source, docs, test names, Git history, and live routes. GitHub Actions run 7 passed on the current deployed commit. `node checks/ex5.mjs` reports 3/6 because the real peer review and test-first commits are missing. I did not rerun the full suite locally because npm is not installed in this environment.
 
 ## 8. Model feature
 

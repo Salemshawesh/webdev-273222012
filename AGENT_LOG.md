@@ -38,3 +38,12 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Went wrong: local `npm` is not installed, so I could not run the suite or the browser script in this environment. The public health endpoint also did not say whether the database was Neon or SQLite.
 - Changed by hand: added the selected database type to the health response; made the safe Google configuration message visible for a 503; made demo seed dates move forward; corrected the stale project instructions, specification traceability, readiness report, UI evidence, and simple defence study notes.
 - Still needs a person: configure and verify the Render and Neon settings, add events to the live database, rerun the browser flow, and get a real classmate review for Lab 5. No peer review was invented.
+
+## 2026-12-08 · Deployment and Exercise 5 status check
+
+- Goal: confirm the pushed project status and whether Exercise 5 requires a peer review.
+- Delegated: none.
+- Checkpoints: commit `7e05136` is on `main`; GitHub Actions run 7 passed. The live `/health` says `storage: "postgres"`; `/api/events` returns an empty list; `/auth/google` says Google sign-in is not configured. The course Exercise 5 page says the lecturer pairs students and each reviews the other's project. `node checks/ex5.mjs` reports 3/6.
+- Went wrong: `READINESS.md` and `DEFENSE.md` still described the site before the new commit was deployed, and overstated that the peer review might be optional.
+- Changed by hand: corrected both status documents to match the live checks and the course instructions. No review or test-first commits were fabricated.
+- Still needs a person: ask the lecturer for the peer assignment if none was given; configure Google OAuth in Render; add events to Neon; personalize and understand the defence notes.

@@ -25,11 +25,11 @@ For a demo, open the public page, show the event list, create or sign into a tes
 
 ## How I know it works
 
-The tests cover the acceptance criteria AC-1 through AC-10. The last recorded GitHub Actions run passed for commit `bc560d8` on 2026-11-24. Passing tests does not prove that the live providers are configured. The current live site has no events and its Google sign-in route returns a generic error. The browser check script covers local account and event flows, but I need npm and a browser installation to rerun it here.
+The tests cover the acceptance criteria AC-1 through AC-10. GitHub Actions [run 7](https://github.com/Salemshawesh/webdev-273222012/actions/runs/47946099337) passed for commit `7e05136`. The live health route says the database is PostgreSQL, but the live event list is empty and Google sign-in reports that it is not configured. Passing tests does not prove every live flow works. The browser check script covers local account and event flows, but it was not rerun in this environment.
 
 ## What is still wrong
 
-The live database currently returns an empty event list. Google sign-in is not working online, and the live database type has not yet been confirmed as Neon. I have not verified a real Gemini request online. The UI checklist still has two items to verify. Lab 5 still needs a real classmate review; I must not invent a review or say that it happened.
+The live database is Neon/PostgreSQL but currently has no events. Google sign-in is not configured on Render. I have not verified a real Gemini request online. The UI checklist still has two items to verify. Exercise 5 requires a real classmate review; I must not invent one. I need to ask the lecturer who my peer is if nobody has been assigned.
 
 ## The thing in this repository I did not write and cannot explain
 
