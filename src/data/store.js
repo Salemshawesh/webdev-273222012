@@ -91,7 +91,7 @@ async function openStore(options = {}) {
                 return (await q('INSERT INTO registrations (user_id, event_id) VALUES (?, ?) RETURNING id', [userId, eventId]))[0];
             });
         },
-        async registrations(userId) { return query('SELECT r.id AS registrationId, e.id, e.name, e.date, e.place FROM registrations r JOIN events e ON e.id = r.event_id WHERE r.user_id = ? ORDER BY e.date, e.id', [userId]); },
+        async registrations(userId) { return query('SELECT r.id AS "registrationId", e.id, e.name, e.date, e.place FROM registrations r JOIN events e ON e.id = r.event_id WHERE r.user_id = ? ORDER BY e.date, e.id', [userId]); },
         async getRegistration(id) { return (await query('SELECT * FROM registrations WHERE id = ?', [id]))[0]; },
         async cancelRegistration(id) { await query('DELETE FROM registrations WHERE id = ?', [id]); },
         async promote(email) { return query("UPDATE users SET role = 'organizer' WHERE email = ? RETURNING id", [email]); },
