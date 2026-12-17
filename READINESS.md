@@ -1,17 +1,16 @@
 # Readiness report: Campus Club Events
 
-This report is based on the repository and live-browser checks on 2026-12-08, after commit `7e05136` was deployed. GitHub Actions run 7 passed. A green automated check does not prove every live sign-in, registration, or provider flow works.
+Updated on December 17, 2026 after the live sign-in and registration checks. The browser test below used a local test database. It did not use live credentials or call Gemini.
 
 ## 1. Live URL and how to verify it
 
 Public app: https://webdev-273222012.onrender.com
 
-- The homepage loaded in the browser and showed the account, events, registration, and suggestion sections.
-- `GET /health` returned HTTP 200 with `{"status":"ok","db":"ok","storage":"postgres"}`. This confirms the live app selected PostgreSQL (Neon).
-- `GET /api/events` returned HTTP 200 with `[]`; the live page showed “No upcoming events.”
-- `GET /auth/google` returned `{"error":"Google sign-in is not configured yet. Please use password sign-in."}`. This is the safe configuration message added in commit `7e05136`.
+- The site is live and `GET /health` returned HTTP 200. It reported that PostgreSQL (Neon) was connected.
+- `GET /api/events` returned three clearly labeled demo events. The live page showed them under Upcoming Events.
+- Google sign-in returned the student to the signed-in page. Joining an event added it to My registrations. The student confirmed cancellation after Render deployed `e173e65`.
 
-How I checked: opened the public page and the `/health`, `/api/events`, and `/auth/google` routes in the browser. [GitHub Actions run 7](https://github.com/Salemshawesh/webdev-273222012/actions/runs/47946099337) passed on commit `7e05136`; its test, coverage, MCP, spec, and Docker jobs were green. I did not complete a live account-to-registration browser flow.
+How I checked: checked the public endpoints, the Render deploy status and the student’s live sign-in and registration results.
 
 ## 2. Environment variables
 
@@ -37,15 +36,15 @@ How I checked: compared `.env.example`, `src/app.js`, `src/data/store.js`, and b
 - A failed browser request shows a readable retry message.
 - Missing or invalid sessions cannot register for events. The API checks duplicate registrations, event capacity, event ownership, and private registration ownership.
 - Gemini failures, timeouts, missing keys, or invalid event IDs produce a date-ordered fallback.
-- Google sign-in is not configured online. The live route now reports that configuration is missing; set `PUBLIC_BASE_URL`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in Render and use the exact callback URI shown below.
+- Google sign-in is configured on the live site. If its settings are missing, the app shows a message and password sign-in remains available.
 
 How I checked: read the routes and service error handling, and opened the live health, events, and Google start routes. Automated tests for the service and HTTP behavior are in `test/`.
 
 ## 4. Four states of one screen
 
-The events screen has loading, empty, error, and success states. Committed screenshots for these states are in `docs/screenshots/`. `scripts/browser-check.js` documents a local browser flow with test data, including account creation, sign-in, registering and cancelling, and a model-offline fallback. That browser script is not part of CI, and it was not rerun in this environment because `npm` and `node_modules` are unavailable.
+The event list has loading, empty, error and success states. I ran `node scripts/browser-check.js` in Codespaces on December 17 and all four passed with local test data. That run also checked keyboard controls and the suggestions fallback. It did not change production data.
 
-How I checked: reviewed the event renderer, the browser-check script, and the screenshots. The live deployment currently exercises only the empty state because its event API returns `[]`.
+How I checked: delayed or changed the response in a local Chromium test. Existing screenshots are in `docs/screenshots/`.
 
 ## 5. Request waterfall
 
@@ -66,14 +65,12 @@ How I checked: read the auth, provider, route, and data-layer source plus the co
 
 ## 7. Known gaps, ranked by risk
 
-1. **The live site has no events.** `GET /api/events` returns `[]`, so registration cannot be demonstrated online until the Neon database has events. The seed command is explicit and never runs at server startup. Its sample dates now move forward.
-2. **Google sign-in is not configured on Render.** The live route says so. Set `PUBLIC_BASE_URL`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. The Google Console callback must exactly be `https://webdev-273222012.onrender.com/auth/google/callback`.
-3. **A real Gemini call has not been verified online.** Missing keys and provider failures have a tested fallback. Do not claim a live model response until one is observed.
-4. **Two UI checklist items remain unverified:** keyboard-only completion of the main flow and whether the page shifts when event cards load. They remain unticked in `docs/UI.md` until checked.
-5. **Exercise 5 is incomplete without the classmate review.** The course page says the lecturer pairs students to review each other. There is no `REVIEW.md` or test-first review-fix pair yet. The local self-check currently reports 3/6; do not invent review results. Ask the lecturer for your peer if nobody has been assigned.
-6. **The defence notes are a study draft.** Read them, make sure you understand them, and personalize the answers in your own words.
+1. **A real Gemini call has not been verified online.** The fallback passed in the local browser test. The live suggestions response still needs checking.
+2. **The layout fix was verified locally.** After a delayed response for three events, the Account section stayed in place at 380, 768 and 1280 pixels. Verify the live page once the layout change is deployed.
+3. **Exercise 5 still needs the classmate review.** The lecturer pairs students. There is no `REVIEW.md` or test-first review fix yet; the local check reported 3/6.
+4. **The defence notes are a study draft.** Read them and practise explaining the project in your own words.
 
-How I checked: compared source, docs, test names, Git history, and live routes. GitHub Actions run 7 passed on the current deployed commit. `node checks/ex5.mjs` reports 3/6 because the real peer review and test-first commits are missing. I did not rerun the full suite locally because npm is not installed in this environment.
+How I checked: ran the local browser and course checks and separated the results from what we observed on the live site.
 
 ## 8. Model feature
 

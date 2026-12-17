@@ -15,8 +15,8 @@ the text is readable, and nothing jumps around while it loads.
   - how I checked: Read `:root` in `public/styles.css`; spacing and text sizes use the listed CSS variables.
 - [x] **Responsive at 380, 768 and 1280 pixels wide.** No horizontal scrollbar, no text running under another element.
   - how I checked: Chromium checked 380, 768 and 1280 pixels with no horizontal scrolling.
-- [ ] **Nothing jumps while the page loads.** Images and cards reserve their space before their content arrives.
-  - how I checked: Not verified. The event cards are added after the API response, and the current 6rem minimum height may not reserve enough room. Fix or measure the shift before ticking this item.
+- [x] **Nothing jumps while the page loads.** Images and cards reserve their space before their content arrives.
+  - how I checked: Delayed the response for three demo cards in a local Chromium check at 380, 768 and 1280 pixels. The Account section moved 623 pixels before the fix and 0 pixels after it. The event list now keeps its space and scrolls inside it.
 
 ## The four states, on every screen
 
@@ -33,8 +33,8 @@ A screen that only handles "it worked" is a screen that lies to the user on the 
 
 ## Keyboard and accessibility
 
-- [ ] **The main flow works with the keyboard alone.** Sign in, do the core action, sign out, without touching the mouse.
-  - how I checked: `scripts/browser-check.js` contains this flow, but it has not been rerun here; the earlier reported run stopped during account creation. Verify it after npm and the browser are available before ticking this item.
+- [x] **The main flow works with the keyboard alone.** Sign in, do the core action, sign out, without touching the mouse.
+  - how I checked: Ran `scripts/browser-check.js` in Codespaces against a local test database on December 17. Account creation, sign-in, joining, cancelling and signing out passed using keyboard inputs once focus was placed on each control. This was not a live Google sign-in test.
 - [x] **The focused element is visible.** A `:focus-visible` outline that is not switched off.
   - how I checked: Tabbed to Sign out and checked its outline in Chromium.
 - [x] **Text contrast is at least 4.5:1.** Name the tool you measured with.
@@ -67,6 +67,6 @@ A screen that only handles "it worked" is a screen that lies to the user on the 
 
 [Browser screenshots](screenshots/)
 
-Screenshots are local browser evidence from the existing browser check. The live deployment currently has an empty event list, so its live page does not show the success cards until events are added.
+Screenshots are local browser evidence. Three labeled demo events were verified on the live site on December 17.
 
 ![Model fallback after a failed request](screenshots/suggestions-fallback.png)
